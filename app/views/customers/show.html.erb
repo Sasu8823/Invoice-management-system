@@ -1,0 +1,38 @@
+<div class="level">
+  <div class="level-left">
+    <h1 class="title">請求先詳細</h1>
+  </div>
+  <div class="level-right">
+    <%= link_to "一覧に戻る", customers_path, class: "button" %>
+    <%= link_to "編集", edit_customer_path(@customer), class: "button is-info" %>
+  </div>
+</div>
+
+<div class="box">
+  <table class="table">
+    <tr>
+      <th>名称</th>
+      <td><%= @customer.name %></td>
+    </tr>
+    <tr>
+      <th>登録番号</th>
+      <td><%= @customer.registration_number || '（未設定）' %></td>
+    </tr>
+    <tr>
+      <th>住所</th>
+      <td><%= @customer.address %></td>
+    </tr>
+    <tr>
+      <th>電話番号</th>
+      <td><%= @customer.phone %></td>
+    </tr>
+    <tr>
+      <th>ステータス</th>
+      <td>
+        <span class="tag <%= 'is-success' if @customer.active? %>">
+          <%= @customer.active? ? '有効' : '無効' %>
+        </span>
+      </td>
+    </tr>
+  </table>
+</div>

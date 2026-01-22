@@ -1,0 +1,32 @@
+ja:
+  activerecord:
+    models:
+      invoice: 請求書
+      customer: 請求先
+      issuer: 発行者
+      invoice_line_item: 明細
+    attributes:
+      invoice:
+        number: 請求書番号
+        issuer_id: 発行者
+        customer_id: 請求先
+        issued_on: 発行日
+        due_on: 支払期限
+        status: ステータス
+      invoice_line_item:
+        description: 摘要
+        quantity: 数量
+        unit_price: 単価
+        tax_category: 税区分
+        tax_rate: 税率
+  enums:
+    invoice:
+      status:
+        draft: 下書き
+        final: 確定
+        sent: 送付済み
+    invoice_line_item:
+      tax_category:
+        standard: 標準税率
+        reduced: 軽減税率
+        exempt: 非課税

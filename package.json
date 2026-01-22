@@ -1,0 +1,18 @@
+{
+  "name": "invoice-creater",
+  "private": true,
+  "dependencies": {
+    "@hotwired/stimulus": "^3.2.1",
+    "@hotwired/turbo-rails": "^7.3.0",
+    "@rails/webpacker": "5.4.4",
+    "webpack": "4.46.0",
+    "webpack-cli": "3.3.12"
+  },
+  "scripts": {
+    "build": "esbuild app/javascript/*.js --bundle --sourcemap --outdir=app/assets/builds --public-path=assets",
+    "watch": "esbuild app/javascript/*.js --bundle --sourcemap --outdir=app/assets/builds --public-path=assets --watch"
+  },
+  "devDependencies": {
+    "webpack-dev-server": "3"
+  }
+}

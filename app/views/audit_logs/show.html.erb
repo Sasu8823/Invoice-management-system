@@ -1,0 +1,49 @@
+<div class="level">
+  <div class="level-left">
+    <h1 class="title">監査ログ詳細</h1>
+  </div>
+  <div class="level-right">
+    <%= link_to "一覧に戻る", audit_logs_path, class: "button" %>
+  </div>
+</div>
+
+<div class="box">
+  <table class="table">
+    <tr>
+      <th>日時</th>
+      <td><%= @audit_log.created_at.strftime('%Y年%m月%d日 %H:%M:%S') %></td>
+    </tr>
+    <tr>
+      <th>ユーザー</th>
+      <td><%= @audit_log.user&.name || @audit_log.user&.email || '（システム）' %></td>
+    </tr>
+    <tr>
+      <th>請求書</th>
+      <td>
+        <% if @audit_log.invoice %>
+          <%= link_to @audit_log.invoice.number || '（未採番）', @audit_log.invoice %>
+        <% else %>
+          -
+        <% end %>
+      </td>
+    </tr>
+    <tr>
+      <th>アクション</th>
+      <td>
+        <span class="tag">
+          <%= @audit_log.action_type_i18n %>
+        </span>
+      </td>
+    </tr>
+    <tr>
+      <th>詳細</th>
+      <td>
+        <% if @audit_log.details.present? %>
+          <pre><%= JSON.pretty_generate(JSON.parse(@audit_log.details)) rescue @audit_log.details %></pre>
+        <% else %>
+          -
+        <% end %>
+      </td>
+    </tr>
+  </table>
+</div>

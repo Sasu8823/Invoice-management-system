@@ -1,0 +1,117 @@
+<div class="level">
+  <div class="level-left">
+    <h1 class="title">請求書詳細</h1>
+  </div>
+  <div class="level-right">
+    <%= link_to "一覧に戻る", invoices_path, class: "button" %>
+    <% if @invoice.can_edit? %>
+      <%= link_to "編集", edit_invoice_path(@invoice), class: "button is-info" %>
+    <% end %>
+    <% if @invoice.can_finalize? && policy(@invoice).finalize? %>
+      <%= link_to "確定", finalize_invoice_path(@invoice), data: { turbo_method: :post, turbo_confirm: "確定しますか？確定後は編集できません。" }, class: "button is-success" %>
+    <% end %>
+    <% if @invoice.final? && policy(@invoice).download_pdf? %>
+      <%= link_to "PDFダウンロード", download_pdf_invoice_path(@invoice), class: "button is-primary" %>
+    <% end %>
+    <%= link_to "PDFプレビュー", preview_pdf_invoice_path(@invoice), class: "button", target: "_blank" %>
+  </div>
+</div>
+
+<div class="box">
+  <h2 class="subtitle">基本情報</h2>
+  <table class="table">
+    <tr>
+      <th>請求書番号</th>
+      <td><%= @invoice.number || '（未採番）' %></td>
+    </tr>
+    <tr>
+      <th>ステータス</th>
+      <td>
+        <span class="tag <%= 'is-warning' if @invoice.draft? %><%= 'is-success' if @invoice.final? %><%= 'is-info' if @invoice.sent? %>">
+          <%= @invoice.status_i18n %>
+        </span>
+      </td>
+    </tr>
+    <tr>
+      <th>発行者</th>
+      <td><%= @invoice.issuer.name %>（<%= @invoice.issuer.registration_number %>）</td>
+    </tr>
+    <tr>
+      <th>請求先</th>
+      <td><%= @invoice.customer.name %>（<%= @invoice.customer.registration_number || '登録番号未設定' %>）</td>
+    </tr>
+    <tr>
+      <th>発行日</th>
+      <td><%= @invoice.issued_on.strftime('%Y年%m月%d日') %></td>
+    </tr>
+    <tr>
+      <th>支払期限</th>
+      <td><%= @invoice.due_on.strftime('%Y年%m月%d日') %></td>
+    </tr>
+  </table>
+</div>
+
+<% unless @validation[:errors].empty? && @validation[:warnings].empty? %>
+  <div class="box">
+    <h2 class="subtitle">バリデーション結果</h2>
+    <% unless @validation[:errors].empty? %>
+      <div class="notification is-danger">
+        <strong>エラー:</strong>
+        <ul>
+          <% @validation[:errors].each do |error| %>
+            <li><%= error %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+    <% unless @validation[:warnings].empty? %>
+      <div class="notification is-warning">
+        <strong>警告:</strong>
+        <ul>
+          <% @validation[:warnings].each do |warning| %>
+            <li><%= warning %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+<% end %>
+
+<div class="box">
+  <h2 class="subtitle">明細</h2>
+  <table class="table is-fullwidth">
+    <thead>
+      <tr>
+        <th>摘要</th>
+        <th>数量</th>
+        <th>単価</th>
+        <th>小計</th>
+        <th>税率</th>
+        <th>税額</th>
+        <th>合計</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @invoice.invoice_line_items.each do |item| %>
+        <tr>
+          <td><%= item.description %></td>
+          <td><%= number_with_precision(item.quantity, precision: 2) %></td>
+          <td><%= number_to_currency(item.unit_price, unit: '¥', precision: 0) %></td>
+          <td><%= number_to_currency(item.subtotal, unit: '¥', precision: 0) %></td>
+          <td><%= item.tax_rate %>%</td>
+          <td><%= number_to_currency(item.tax_amount, unit: '¥', precision: 0) %></td>
+          <td><%= number_to_currency(item.total, unit: '¥', precision: 0) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+    <tfoot>
+      <tr>
+        <th colspan="3">合計</th>
+        <th><%= number_to_currency(@totals[:total_subtotal], unit: '¥', precision: 0) %></th>
+        <th></th>
+        <th><%= number_to_currency(@totals[:total_tax], unit: '¥', precision: 0) %></th>
+        <th><%= number_to_currency(@totals[:grand_total], unit: '¥', precision: 0) %></th>
+      </tr>
+    </tfoot>
+  </table>
+</div>

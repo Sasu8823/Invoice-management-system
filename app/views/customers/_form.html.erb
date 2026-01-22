@@ -1,0 +1,55 @@
+<%= form_with model: customer, local: true do |f| %>
+  <% if customer.errors.any? %>
+    <div class="notification is-danger">
+      <ul>
+        <% customer.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= f.label :name, "名称", class: "label" %>
+    <div class="control">
+      <%= f.text_field :name, class: "input", required: true %>
+    </div>
+  </div>
+
+  <div class="field">
+    <%= f.label :registration_number, "登録番号（T+13桁）", class: "label" %>
+    <div class="control">
+      <%= f.text_field :registration_number, class: "input", placeholder: "T1234567890123" %>
+    </div>
+    <p class="help-text">適格請求書として発行する場合は必須です</p>
+  </div>
+
+  <div class="field">
+    <%= f.label :address, "住所", class: "label" %>
+    <div class="control">
+      <%= f.text_area :address, class: "input", rows: 3, required: true %>
+    </div>
+  </div>
+
+  <div class="field">
+    <%= f.label :phone, "電話番号", class: "label" %>
+    <div class="control">
+      <%= f.text_field :phone, class: "input", required: true %>
+    </div>
+  </div>
+
+  <div class="field">
+    <div class="control">
+      <label class="checkbox">
+        <%= f.check_box :active %>
+        有効
+      </label>
+    </div>
+  </div>
+
+  <div class="field">
+    <div class="control">
+      <%= f.submit "保存", class: "button is-primary" %>
+    </div>
+  </div>
+<% end %>

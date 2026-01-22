@@ -1,0 +1,52 @@
+<div class="level">
+  <div class="level-left">
+    <h1 class="title">請求書一覧</h1>
+  </div>
+  <div class="level-right">
+    <%= link_to "新規作成", new_invoice_path, class: "button is-primary" %>
+  </div>
+</div>
+
+<table class="table is-fullwidth is-striped">
+  <thead>
+    <tr>
+      <th>請求書番号</th>
+      <th>発行者</th>
+      <th>請求先</th>
+      <th>発行日</th>
+      <th>支払期限</th>
+      <th>ステータス</th>
+      <th>作成者</th>
+      <th>操作</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @invoices.each do |invoice| %>
+      <tr>
+        <td><%= invoice.number || '（未採番）' %></td>
+        <td><%= invoice.issuer.name %></td>
+        <td><%= invoice.customer.name %></td>
+        <td><%= invoice.issued_on.strftime('%Y/%m/%d') %></td>
+        <td><%= invoice.due_on.strftime('%Y/%m/%d') %></td>
+        <td>
+          <span class="tag <%= 'is-warning' if invoice.draft? %><%= 'is-success' if invoice.final? %><%= 'is-info' if invoice.sent? %>">
+            <%= invoice.status_i18n %>
+          </span>
+        </td>
+        <td><%= invoice.user.name || invoice.user.email %></td>
+        <td>
+          <%= link_to "詳細", invoice, class: "button is-small" %>
+          <% if invoice.can_edit? %>
+            <%= link_to "編集", edit_invoice_path(invoice), class: "button is-small is-info" %>
+          <% end %>
+          <% if invoice.can_finalize? && policy(invoice).finalize? %>
+            <%= link_to "確定", finalize_invoice_path(invoice), data: { turbo_method: :post, turbo_confirm: "確定しますか？確定後は編集できません。" }, class: "button is-small is-success" %>
+          <% end %>
+          <% if invoice.final? && policy(invoice).download_pdf? %>
+            <%= link_to "PDF", download_pdf_invoice_path(invoice), class: "button is-small" %>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

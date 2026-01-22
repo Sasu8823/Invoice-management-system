@@ -1,0 +1,91 @@
+<div class="header">
+  <p>請求書番号: <%= invoice.number %></p>
+  <p>発行日: <%= invoice.issued_on.strftime('%Y年%m月%d日') %></p>
+</div>
+
+<h1 class="invoice-title">請求書</h1>
+
+<table class="info-table">
+  <tr>
+    <td class="label">発行者</td>
+    <td>
+      <%= invoice.issuer.name %><br>
+      <%= invoice.issuer.address %><br>
+      TEL: <%= invoice.issuer.phone %><br>
+      登録番号: <%= invoice.issuer.registration_number %>
+    </td>
+  </tr>
+  <tr>
+    <td class="label">請求先</td>
+    <td>
+      <%= invoice.customer.name %><br>
+      <%= invoice.customer.address %><br>
+      TEL: <%= invoice.customer.phone %><br>
+      <% if invoice.customer.registration_number.present? %>
+        登録番号: <%= invoice.customer.registration_number %>
+      <% end %>
+    </td>
+  </tr>
+  <tr>
+    <td class="label">支払期限</td>
+    <td><%= invoice.due_on.strftime('%Y年%m月%d日') %></td>
+  </tr>
+</table>
+
+<table class="line-items-table">
+  <thead>
+    <tr>
+      <th>摘要</th>
+      <th>数量</th>
+      <th>単価</th>
+      <th>小計</th>
+      <th>税率</th>
+      <th>税額</th>
+      <th>合計</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% invoice.invoice_line_items.each do |item| %>
+      <tr>
+        <td><%= item.description %></td>
+        <td><%= number_with_precision(item.quantity, precision: 2) %></td>
+        <td><%= number_to_currency(item.unit_price, unit: '', precision: 0) %></td>
+        <td><%= number_to_currency(item.subtotal, unit: '', precision: 0) %></td>
+        <td><%= item.tax_rate %>%</td>
+        <td><%= number_to_currency(item.tax_amount, unit: '', precision: 0) %></td>
+        <td><%= number_to_currency(item.total, unit: '', precision: 0) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<table class="totals-table" style="width: 400px;">
+  <% totals[:subtotal_by_rate].each do |rate, amount| %>
+    <% next if amount.zero? %>
+    <tr>
+      <td class="label">小計（<%= rate %>%対象）</td>
+      <td><%= number_to_currency(amount, unit: '', precision: 0) %>円</td>
+    </tr>
+    <tr>
+      <td class="label">消費税（<%= rate %>%）</td>
+      <td><%= number_to_currency(totals[:tax_by_rate][rate], unit: '', precision: 0) %>円</td>
+    </tr>
+  <% end %>
+  <tr>
+    <td class="label">小計合計</td>
+    <td><%= number_to_currency(totals[:total_subtotal], unit: '', precision: 0) %>円</td>
+  </tr>
+  <tr>
+    <td class="label">消費税合計</td>
+    <td><%= number_to_currency(totals[:total_tax], unit: '', precision: 0) %>円</td>
+  </tr>
+  <tr>
+    <td class="label grand-total">合計金額</td>
+    <td class="grand-total"><%= number_to_currency(totals[:grand_total], unit: '', precision: 0) %>円</td>
+  </tr>
+</table>
+
+<div class="footer">
+  <p>※この請求書は適格請求書等保存方式に対応しています。</p>
+  <p>※本請求書は確定済みのため、内容の変更はできません。</p>
+</div>

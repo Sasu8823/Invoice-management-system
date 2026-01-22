@@ -1,0 +1,132 @@
+<%= form_with model: invoice, local: true do |f| %>
+  <% if invoice.errors.any? %>
+    <div class="notification is-danger">
+      <ul>
+        <% invoice.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= f.label :issuer_id, "発行者", class: "label" %>
+    <div class="control">
+      <%= f.collection_select :issuer_id, Issuer.all, :id, :name, {}, { class: "select" } %>
+    </div>
+  </div>
+
+  <div class="field">
+    <%= f.label :customer_id, "請求先", class: "label" %>
+    <div class="control">
+      <%= f.collection_select :customer_id, Customer.active, :id, :name, {}, { class: "select" } %>
+    </div>
+  </div>
+
+  <div class="field">
+    <%= f.label :issued_on, "発行日", class: "label" %>
+    <div class="control">
+      <%= f.date_field :issued_on, class: "input" %>
+    </div>
+  </div>
+
+  <div class="field">
+    <%= f.label :due_on, "支払期限", class: "label" %>
+    <div class="control">
+      <%= f.date_field :due_on, class: "input" %>
+    </div>
+  </div>
+
+  <h2 class="subtitle">明細</h2>
+  
+  <div id="line-items">
+    <%= f.fields_for :invoice_line_items do |item_form| %>
+      <div class="box line-item">
+        <div class="field">
+          <%= item_form.label :description, "摘要", class: "label" %>
+          <div class="control">
+            <%= item_form.text_field :description, class: "input" %>
+          </div>
+        </div>
+
+        <div class="field is-grouped">
+          <div class="control">
+            <%= item_form.label :quantity, "数量", class: "label" %>
+            <%= item_form.number_field :quantity, step: 0.01, class: "input" %>
+          </div>
+          <div class="control">
+            <%= item_form.label :unit_price, "単価", class: "label" %>
+            <%= item_form.number_field :unit_price, step: 1, class: "input" %>
+          </div>
+          <div class="control">
+            <%= item_form.label :tax_category, "税区分", class: "label" %>
+            <%= item_form.select :tax_category, options_for_select([
+              ['標準税率（10%）', 'standard'],
+              ['軽減税率（8%）', 'reduced'],
+              ['非課税（0%）', 'exempt']
+            ], item_form.object.tax_category), {}, { class: "select" } %>
+          </div>
+        </div>
+
+        <% unless item_form.object.new_record? %>
+          <%= item_form.check_box :_destroy %>
+          <%= item_form.label :_destroy, "削除" %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="field">
+    <div class="control">
+      <%= link_to "明細を追加", "#", id: "add-line-item", class: "button" %>
+    </div>
+  </div>
+
+  <div class="field">
+    <div class="control">
+      <%= f.submit "保存", class: "button is-primary" %>
+    </div>
+  </div>
+<% end %>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const addButton = document.getElementById('add-line-item');
+    const lineItemsContainer = document.getElementById('line-items');
+    let lineItemIndex = <%= invoice.invoice_line_items.size %>;
+
+    addButton.addEventListener('click', function(e) {
+      e.preventDefault();
+      const newLineItem = document.createElement('div');
+      newLineItem.className = 'box line-item';
+      newLineItem.innerHTML = `
+        <div class="field">
+          <label class="label">摘要</label>
+          <div class="control">
+            <input type="text" name="invoice[invoice_line_items_attributes][${lineItemIndex}][description]" class="input">
+          </div>
+        </div>
+        <div class="field is-grouped">
+          <div class="control">
+            <label class="label">数量</label>
+            <input type="number" name="invoice[invoice_line_items_attributes][${lineItemIndex}][quantity]" step="0.01" class="input">
+          </div>
+          <div class="control">
+            <label class="label">単価</label>
+            <input type="number" name="invoice[invoice_line_items_attributes][${lineItemIndex}][unit_price]" step="1" class="input">
+          </div>
+          <div class="control">
+            <label class="label">税区分</label>
+            <select name="invoice[invoice_line_items_attributes][${lineItemIndex}][tax_category]" class="select">
+              <option value="standard">標準税率（10%）</option>
+              <option value="reduced">軽減税率（8%）</option>
+              <option value="exempt">非課税（0%）</option>
+            </select>
+          </div>
+        </div>
+      `;
+      lineItemsContainer.appendChild(newLineItem);
+      lineItemIndex++;
+    });
+  });
+</script>

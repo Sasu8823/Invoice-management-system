@@ -1,0 +1,40 @@
+<div class="level">
+  <div class="level-left">
+    <h1 class="title">請求先一覧</h1>
+  </div>
+  <div class="level-right">
+    <%= link_to "新規作成", new_customer_path, class: "button is-primary" %>
+  </div>
+</div>
+
+<table class="table is-fullwidth is-striped">
+  <thead>
+    <tr>
+      <th>名称</th>
+      <th>登録番号</th>
+      <th>住所</th>
+      <th>電話番号</th>
+      <th>ステータス</th>
+      <th>操作</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @customers.each do |customer| %>
+      <tr>
+        <td><%= customer.name %></td>
+        <td><%= customer.registration_number || '（未設定）' %></td>
+        <td><%= customer.address %></td>
+        <td><%= customer.phone %></td>
+        <td>
+          <span class="tag <%= 'is-success' if customer.active? %>">
+            <%= customer.active? ? '有効' : '無効' %>
+          </span>
+        </td>
+        <td>
+          <%= link_to "詳細", customer, class: "button is-small" %>
+          <%= link_to "編集", edit_customer_path(customer), class: "button is-small is-info" %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

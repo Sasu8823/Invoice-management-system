@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>請求書管理システム</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="container">
+        <div class="navbar-brand">
+          <%= link_to "請求書管理", root_path, class: "navbar-item" %>
+        </div>
+        <div class="navbar-menu">
+          <div class="navbar-start">
+            <%= link_to "請求書一覧", invoices_path, class: "navbar-item" %>
+            <%= link_to "請求先", customers_path, class: "navbar-item" %>
+            <%= link_to "発行者", issuers_path, class: "navbar-item" %>
+            <%= link_to "監査ログ", audit_logs_path, class: "navbar-item" %>
+          </div>
+          <div class="navbar-end">
+            <% if user_signed_in? %>
+              <span class="navbar-item"><%= current_user.name || current_user.email %></span>
+              <%= link_to "ログアウト", destroy_user_session_path, method: :delete, class: "navbar-item" %>
+            <% else %>
+              <%= link_to "ログイン", new_user_session_path, class: "navbar-item" %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container">
+      <% if notice %>
+        <div class="notification is-success"><%= notice %></div>
+      <% end %>
+      <% if alert %>
+        <div class="notification is-danger"><%= alert %></div>
+      <% end %>
+
+      <%= yield %>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,45 @@
+<%= form_with model: issuer, local: true do |f| %>
+  <% if issuer.errors.any? %>
+    <div class="notification is-danger">
+      <ul>
+        <% issuer.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= f.label :name, "名称", class: "label" %>
+    <div class="control">
+      <%= f.text_field :name, class: "input", required: true %>
+    </div>
+  </div>
+
+  <div class="field">
+    <%= f.label :registration_number, "登録番号（T+13桁）", class: "label" %>
+    <div class="control">
+      <%= f.text_field :registration_number, class: "input", placeholder: "T1234567890123", required: true %>
+    </div>
+  </div>
+
+  <div class="field">
+    <%= f.label :address, "住所", class: "label" %>
+    <div class="control">
+      <%= f.text_area :address, class: "input", rows: 3, required: true %>
+    </div>
+  </div>
+
+  <div class="field">
+    <%= f.label :phone, "電話番号", class: "label" %>
+    <div class="control">
+      <%= f.text_field :phone, class: "input", required: true %>
+    </div>
+  </div>
+
+  <div class="field">
+    <div class="control">
+      <%= f.submit "保存", class: "button is-primary" %>
+    </div>
+  </div>
+<% end %>
